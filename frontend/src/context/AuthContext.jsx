@@ -173,6 +173,50 @@ export function AuthProvider({ children }) {
     }
   };
 
+  // Reputation API
+  const voteOnReport = async (reportId, voteType) => {
+    try {
+      const res = await fetch(`${API_URL}/reputation/vote/${reportId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ voteType })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message);
+      return data;
+    } catch (error) {
+      console.error('Vote error:', error);
+      throw error;
+    }
+  };
+
+  const getUserReputation = async (userId) => {
+    try {
+      const res = await fetch(`${API_URL}/reputation/user/${userId}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message);
+      return data;
+    } catch (error) {
+      console.error('Get reputation error:', error);
+      throw error;
+    }
+  };
+
+  const getLeaderboard = async () => {
+    try {
+      const res = await fetch(`${API_URL}/reputation/leaderboard`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message);
+      return data;
+    } catch (error) {
+      console.error('Get leaderboard error:', error);
+      throw error;
+    }
+  };
+
   return (
     <AuthContext.Provider value={{ 
       user, 
@@ -185,7 +229,10 @@ export function AuthProvider({ children }) {
       getReports,
       createPrediction,
       getUserPredictions,
-      getStats
+      getStats,
+      voteOnReport,
+      getUserReputation,
+      getLeaderboard
     }}>
       {children}
     </AuthContext.Provider>

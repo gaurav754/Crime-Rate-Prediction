@@ -38,6 +38,20 @@ const reportSchema = new mongoose.Schema({
   isAnonymous: {
     type: Boolean,
     default: false
+  },
+  votes: {
+    helpful: [{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User'
+    }],
+    unhelpful: [{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User'
+    }]
+  },
+  isVerified: {
+    type: Boolean,
+    default: false
   }
 }, {
   timestamps: true

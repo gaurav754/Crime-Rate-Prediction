@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext.jsx";
+import { useNavigate } from "react-router-dom";
 import FeatureCard from "../components/FeatureCard.jsx";
 import Footer from "../components/Footer.jsx";
 import "../css/Home.css";
@@ -9,6 +10,7 @@ import "../css/Footer.css";
 
 const Home = () => {
   const { getStats } = useAuth();
+  const navigate = useNavigate();
   const [stats, setStats] = useState({
     totalReports: "0",
     activeAlerts: "0",
@@ -88,9 +90,12 @@ const Home = () => {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                 >
-                  <Link to="/prediction" className="btn btn--hero-primary">
+                  <button 
+                    onClick={() => window.open('https://crimeprediction-3pdnhtrky5sakrqtpzqqyi.streamlit.app/', '_blank')}
+                    className="btn btn--hero-primary"
+                  >
                     🎯 Start Prediction
-                  </Link>
+                  </button>
                 </motion.div>
               </div>
             </motion.div>
@@ -177,14 +182,18 @@ const Home = () => {
                 transition={{ delay: 0.9 + index * 0.1, duration: 0.6 }}
                 whileHover={{ y: -8, scale: 1.03 }}
                 className="feature-wrapper"
+                onClick={feature.title === 'Crime Prediction' ? 
+                  () => window.open('https://crimeprediction-3pdnhtrky5sakrqtpzqqyi.streamlit.app/', '_blank') : 
+                  () => navigate(feature.path)
+                }
               >
-                <Link to={feature.path} className="feature-link">
+                <div className="feature-link">
                   <FeatureCard
                     icon={feature.icon}
                     title={feature.title}
                     desc={feature.desc}
                   />
-                </Link>
+                </div>
               </motion.div>
             ))}
           </div>
@@ -214,10 +223,13 @@ const Home = () => {
             <p>Join thousands of users who trust CrimeWatch for their safety needs. Start protecting your community today with AI-powered crime prevention.</p>
             <div className="cta-buttons">
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                <Link to="/prediction" className="btn btn--hero-primary">
+                <button 
+                  onClick={() => window.open('https://crimeprediction-3pdnhtrky5sakrqtpzqqyi.streamlit.app/', '_blank')}
+                  className="btn btn--hero-primary"
+                >
                   <span className="btn-icon">🎯</span>
                   Get Started Now
-                </Link>
+                </button>
               </motion.div>
             </div>
           </motion.div>

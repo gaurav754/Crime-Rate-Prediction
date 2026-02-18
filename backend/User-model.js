@@ -30,6 +30,38 @@ const userSchema = new mongoose.Schema({
   phone: {
     type: String,
     trim: true
+  },
+  reputation: {
+    score: {
+      type: Number,
+      default: 0
+    },
+    level: {
+      type: String,
+      enum: ['Newcomer', 'Contributor', 'Guardian', 'Protector', 'Hero'],
+      default: 'Newcomer'
+    },
+    badges: [{
+      name: String,
+      earnedAt: {
+        type: Date,
+        default: Date.now
+      }
+    }],
+    stats: {
+      reportsSubmitted: {
+        type: Number,
+        default: 0
+      },
+      helpfulVotes: {
+        type: Number,
+        default: 0
+      },
+      verifiedReports: {
+        type: Number,
+        default: 0
+      }
+    }
   }
 }, {
   timestamps: true

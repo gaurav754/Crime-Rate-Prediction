@@ -6,7 +6,7 @@ import { useState, useEffect } from 'react';
 import '../css/Dashboard.css';
 
 export default function Dashboard() {
-  const { user, getStats } = useAuth();
+  const { user, getStats, getUserReputation } = useAuth();
   const navigate = useNavigate();
   const [stats, setStats] = useState({
     totalReports: '0',
@@ -14,19 +14,25 @@ export default function Dashboard() {
     communityMembers: '0',
     predictionsMade: '0'
   });
+  const [userReputation, setUserReputation] = useState(null);
 
   useEffect(() => {
-    const fetchStats = async () => {
+    const fetchData = async () => {
       try {
         const data = await getStats();
         setStats(data);
+        
+        if (user?.id) {
+          const reputation = await getUserReputation(user.id);
+          setUserReputation(reputation.reputation);
+        }
       } catch (error) {
-        console.error('Error fetching stats:', error);
+        console.error('Error fetching data:', error);
       }
     };
 
-    fetchStats();
-  }, [getStats]);
+    fetchData();
+  }, [getStats, getUserReputation, user]);
 
   const dashboardStats = [
     { title: 'Total Reports', value: stats.totalReports, change: '+12%', color: 'blue' },
@@ -54,6 +60,19 @@ export default function Dashboard() {
       >
         <h1>Welcome back, {user?.name || 'User'}!</h1>
         <p>Here's your crime safety overview</p>
+        {userReputation && (
+          <div className="user-reputation">
+            <span className="reputation-level">{userReputation.level}</span>
+            <span className="reputation-score">{userReputation.score} points</span>
+            {userReputation.badges.length > 0 && (
+              <div className="user-badges">
+                {userReputation.badges.map((badge, i) => (
+                  <span key={i} className="badge">{badge.name}</span>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </motion.div>
 
       <motion.div 

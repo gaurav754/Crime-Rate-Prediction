@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext.jsx';
+import Leaderboard from '../components/Leaderboard.jsx';
 import '../css/Community.css';
 
 export default function Community() {
-  const { createReport, getReports, user } = useAuth();
+  const { createReport, getReports, user, voteOnReport } = useAuth();
   const [reports, setReports] = useState([]);
   const [filteredReports, setFilteredReports] = useState([]);
   const [showForm, setShowForm] = useState(false);
@@ -18,6 +19,20 @@ export default function Community() {
     description: '',
     severity: 'medium'
   });
+
+  const handleVote = async (reportId, voteType) => {
+    if (!user) {
+      alert('Please login to vote');
+      return;
+    }
+    try {
+      await voteOnReport(reportId, voteType);
+      loadReports(); // Refresh reports to show updated votes
+    } catch (error) {
+      console.error('Vote error:', error);
+      alert('Failed to record vote');
+    }
+  };
 
   useEffect(() => {
     loadReports();
@@ -254,6 +269,20 @@ export default function Community() {
                   <span className="report-date">
                     🕒 {new Date(report.createdAt).toLocaleDateString()}
                   </span>
+                  <div className="report-votes">
+                    <button 
+                      className="vote-btn helpful"
+                      onClick={() => handleVote(report._id, 'helpful')}
+                    >
+                      👍 {report.votes?.helpful?.length || 0}
+                    </button>
+                    <button 
+                      className="vote-btn unhelpful"
+                      onClick={() => handleVote(report._id, 'unhelpful')}
+                    >
+                      👎 {report.votes?.unhelpful?.length || 0}
+                    </button>
+                  </div>
                 </div>
               </motion.div>
             ))}
@@ -294,6 +323,8 @@ export default function Community() {
           </div>
         </div>
       </motion.div>
+
+      <Leaderboard />
     </div>
   );
 }
